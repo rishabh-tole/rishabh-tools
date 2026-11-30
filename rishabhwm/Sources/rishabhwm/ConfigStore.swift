@@ -31,9 +31,13 @@ enum ConfigStore {
 
     [behavior]
     focus-wrap = true # ⌥hjkl past the last window wraps around
+    pause-on-multiple-displays = false # true: hands every window back to macOS while docked
 
     # Workspaces pinned to a display: main, secondary, builtin (laptop) or external.
+    # "*" pins every workspace without a pin of its own.
     [monitors]
+    "*" = "builtin"
+    "1" = "main"
     """
 
     static func load() -> Result<Config, ConfigError> {

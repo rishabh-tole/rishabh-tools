@@ -23,12 +23,24 @@ It's probably on another workspace, parked in the bottom corner of the screen. T
 ## A window won't tile
 
 - Dialogs, sheets, panels, minimized windows and native fullscreen windows are never tiled.
+- Notification banners and other windows above the normal layer are left alone.
+- Windows without a working fullscreen button float (settings panes, About windows). If a real app window floats because of this, `⌥⇧F` tiles it.
 - Check whether the app is under `[floating]` in the config.
 - Windows with a minimum size can't shrink below it, so they may overlap their neighbors.
+
+The debug log (below) says why: `adopted <id> <app> tiled/floating -> <workspace>` or `ignoring <id> <app> (layer N)`.
 
 ## Two displays act strangely
 
 Make sure **Displays have separate Spaces** is on (System Settings → Desktop & Dock), then log out and back in.
+
+Every display change is logged with the displays rishabhwm sees and the workspace each one got:
+
+```
+[info] displays: 1 main (1000,0 3440x1440), 2 builtin (0,625 1470x956) -> C · 1
+```
+
+Rather not tile while docked? Turn on **Pause while a second display is connected** in Settings (`pause-on-multiple-displays = true`). Hidden windows come back onto the main display instead of waiting in a corner.
 
 ## Logs
 

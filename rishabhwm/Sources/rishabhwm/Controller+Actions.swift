@@ -4,6 +4,7 @@ import RishabhWMCore
 /// Hotkey handling and modes.
 extension Controller {
     func bindMain() {
+        guard !paused else { return }
         serviceMode = false
         HotKeys.shared.set(Keymap.main) { [weak self] in self?.perform($0) }
         statusBar.show(world, serviceMode: false)
@@ -36,6 +37,8 @@ extension Controller {
         // In a fullscreen app only workspace switches do anything (and they take you home).
         guard onHome || command.worksFromFullscreen else { return }
         if onHome { syncFocusFromSystem() }
+        // Floating or tiling chosen by hand is never second-guessed.
+        if command == .toggleFloat, let id = world.focused { autoFloated.remove(id) }
         let before = world
         world = world.applying(command, settings: config.layout)
         carryFloatingAcrossDisplays(from: before)
@@ -77,6 +80,7 @@ extension Controller {
             statusBar.showError(nil)
             applied.removeAll()
             scheduleLayout()
+            if started { updatePause() }
             Log.info("config loaded: \(loaded.appWorkspaces.count) app rule(s)")
             return .success(())
         case .failure(let error):

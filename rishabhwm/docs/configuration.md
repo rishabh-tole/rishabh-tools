@@ -32,10 +32,12 @@ accordion-padding = 30 # how much of the neighbors an accordion shows
 
 [behavior]
 focus-wrap = true      # ⌥hjkl past the last window wraps around
+pause-on-multiple-displays = false
 
 # Workspaces pinned to a display.
 [monitors]
-"C" = "builtin"
+"*" = "builtin"        # every workspace without its own pin
+"1" = "main"
 ```
 
 Easier: menu bar item → **Settings…** edits all of this in a small window and saves it to the file. Saving rewrites the file, so hand-written comments are dropped.
@@ -73,10 +75,21 @@ All values must be numbers `>= 0`.
 | Key | Default | Meaning |
 |---|---|---|
 | `focus-wrap` | `true` | `⌥hjkl` at the last window (and last display) wraps around to the opposite edge |
+| `pause-on-multiple-displays` | `false` | While two or more displays are connected, rishabhwm steps aside: every hidden window is brought onto the main display (resized to fit), the `⌥` keys are released and nothing is tiled. Unplug back to one display and it takes over again. The menu bar shows `⏸ wm` meanwhile. |
 
 ## `[monitors]`: pinned workspaces
 
 `"<workspace>" = "<display>"`. When you switch to that workspace (or one of its windows takes focus) it opens on that display instead of the focused one. If no such display is connected, it opens on the focused one as usual.
+
+`"*"` pins every workspace that has no pin of its own. The default config keeps workspace `1` on the main display and everything else on the laptop screen:
+
+```toml
+[monitors]
+"*" = "builtin"
+"1" = "main"
+```
+
+Pins also apply when a display is plugged in or unplugged. Each display keeps its workspace unless that workspace is pinned to another connected display, and a display left without a workspace gets one pinned to it, else the workspace you used before, else a free one. Changes that keep the same displays (resolution, arrangement, Dock) never move workspaces around.
 
 | Display | Meaning |
 |---|---|

@@ -29,7 +29,9 @@ Workspace names are `1`–`9` and `A`–`Z` except `F` (used by fullscreen) and 
 | `⌥[` / `⌥]` | Focus the display to the left / right (wraps around). |
 | `⌥⇧[` / `⌥⇧]` | Send the focused window to the display on the left / right (wraps around). Focus follows it; floating windows keep their relative spot, ⌥F windows stay fullscreen. |
 
-Pin a workspace to a display with `[monitors]` in the config (or the Settings window), e.g. Claude on the laptop screen. The main display (the one with the menu bar) starts on workspace `1`.
+Pin a workspace to a display with `[monitors]` in the config (or the Settings window), e.g. Claude on the laptop screen. By default workspace `1` lives on the main display and every other workspace on the laptop screen.
+
+Dragging a window onto another display with the mouse moves it to the workspace shown there; anywhere else, a tiled window snaps back into place.
 
 ### Layout
 

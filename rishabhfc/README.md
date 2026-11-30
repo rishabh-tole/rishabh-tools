@@ -35,7 +35,7 @@ cd rishabh-tools/rishabhfc
 ./scripts/install.sh
 ```
 
-The script installs `~/Applications/rishabhfc.app` and a LaunchAgent, which starts it at login and restarts it if it crashes. A menu bar icon (⟳) shows the keys and which encoders were found.
+The script installs `~/Applications/rishabhfc.app` and a LaunchAgent, which starts it at login and restarts it if it crashes. A menu bar icon (⟳) shows the keys and which encoders were found. If rishabhwm is installed, rishabhfc has no icon of its own: its menu is a **rishabhfc** submenu in rishabhwm's menu bar item.
 
 For every format, also install the optional encoders:
 
@@ -113,7 +113,7 @@ swift build && RISHABHFC_DEBUG=1 .build/debug/rishabhfc    # run with debug logg
 RISHABHFC_NATIVE=1 .build/debug/rishabhfc --run convert gif clip.mov   # test the no-ffmpeg fallbacks
 ```
 
-The log is at `~/Library/Logs/rishabhfc.log`. Menu bar → **Open Log** opens it.
+The log is at `~/Library/Logs/rishabhfc.log`. Menu bar → **Open Log** opens it (with rishabhwm installed: rishabhwm's menu → **rishabhfc** → **Open Log**).
 
 ## Differences from Tangerine
 

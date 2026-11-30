@@ -49,6 +49,12 @@ private struct SettingsView: View {
                     Toggle("⌥hjkl wraps around at the last window", isOn: $model.wrapFocus)
                 }
                 Section("Apps") { appRows }
+                Section("Displays") {
+                    Toggle(isOn: $model.pauseOnMultipleDisplays) {
+                        Text("Pause while a second display is connected")
+                        Text("Every hidden window comes back onto the main display, and the ⌥ keys are released.")
+                    }
+                }
                 Section("Pinned workspaces") { pinRows }
             }
             .formStyle(.grouped)
@@ -105,6 +111,7 @@ private struct SettingsView: View {
             let pin = binding(\.pins, row.id, fallback: row)
             HStack {
                 Picker("Workspace", selection: pin.workspace) {
+                    Text("All others").tag(World.otherWorkspaces)
                     ForEach(Self.workspaces, id: \.self) { Text($0).tag($0) }
                 }
                 .frame(width: 150)

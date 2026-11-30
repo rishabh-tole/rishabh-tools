@@ -22,6 +22,14 @@ func worldTests() {
         expectEqual(world.focusedWorkspaceName, "1")
     }
 
+    test("a floating window can be moved into the tiling, keeping its workspace") {
+        let world = populated().addingWindow(4, toWorkspace: nil, floating: true).tilingWindow(4)
+        expectEqual(world.workspaceName(of: 4), "1")
+        expect(!world.workspace("1").isFloating(4))
+        expectEqual(world.workspace("1").root.windows.count, 3)
+        expectEqual(populated().tilingWindow(1), populated())
+    }
+
     test("hidden workspace windows are parked") {
         let placements = populated().placements(settings: .default)
         expectEqual(placements[3], .hidden)

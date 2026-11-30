@@ -28,7 +28,9 @@ AeroSpace fakes workspaces on a single macOS Space, so green-button fullscreen a
 - **Multi-monitor**:
   - Each display shows its own workspace. Focus and move cross displays.
   - `⌥[` / `⌥]` focus the left / right display, `⌥⇧[` / `⌥⇧]` send a window there.
-  - Pin workspaces to a display (main, laptop, external...). The main display starts on workspace 1, wherever it sits.
+  - Pin workspaces to a display (main, laptop, external...). By default workspace 1 lives on the main display and the rest on the laptop screen; pins hold when you plug in or unplug.
+  - Drag a window onto another display and it joins the workspace there.
+  - Optional: pause tiling while docked, with every hidden window brought back on screen.
   - Works with mismatched displays, e.g. an ultrawide main monitor next to (or above) the laptop screen.
 - **Settings window**: gaps, wrapping, app rules and pinned workspaces, from the menu bar.
 - **Lightweight**:

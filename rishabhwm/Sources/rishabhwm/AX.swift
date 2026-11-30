@@ -32,8 +32,9 @@ enum AX {
         return app
     }
 
-    static func windows(ofApp app: AXUIElement) -> [AXUIElement] {
-        (copy(app, kAXWindowsAttribute) as? [AXUIElement]) ?? []
+    /// Nil when the app didn't answer (busy, launching, timed out), which is not the same as no windows.
+    static func windows(ofApp app: AXUIElement) -> [AXUIElement]? {
+        copy(app, kAXWindowsAttribute) as? [AXUIElement]
     }
 
     static func focusedWindow(ofApp app: AXUIElement) -> AXUIElement? {
@@ -52,8 +53,29 @@ enum AX {
     static func isManageable(_ window: AXUIElement) -> Bool {
         string(window, kAXRoleAttribute) == kAXWindowRole
             && string(window, kAXSubroleAttribute) == kAXStandardWindowSubrole
-            && !bool(window, kAXMinimizedAttribute)
-            && !isFullscreen(window)
+            && !isAway(window)
+    }
+
+    /// Minimized or native fullscreen: still alive, but not on the home desktop.
+    static func isAway(_ window: AXUIElement) -> Bool {
+        bool(window, kAXMinimizedAttribute) || isFullscreen(window)
+    }
+
+    /// What `WindowRules` needs to decide whether to tile, float or ignore a window.
+    static func traits(_ window: AXUIElement, app: AXUIElement, bundleID: String?, layer: Int?) -> WindowTraits {
+        let fullscreenButton: ButtonState = element(window, kAXFullScreenButtonAttribute)
+            .map { bool($0, kAXEnabledAttribute) ? .enabled : .disabled } ?? .missing
+        let focusedID = focusedWindow(ofApp: app).flatMap(windowID)
+        return WindowTraits(
+            bundleID: bundleID,
+            subrole: string(window, kAXSubroleAttribute),
+            layer: layer,
+            hasCloseButton: element(window, kAXCloseButtonAttribute) != nil,
+            hasMinimizeButton: element(window, kAXMinimizeButtonAttribute) != nil,
+            hasZoomButton: element(window, kAXZoomButtonAttribute) != nil,
+            fullscreenButton: fullscreenButton,
+            isFocused: focusedID != nil && focusedID == windowID(window)
+        )
     }
 
     static func frame(_ window: AXUIElement) -> Rect? {

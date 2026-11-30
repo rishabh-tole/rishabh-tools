@@ -63,10 +63,19 @@ final class AppObserver {
         }
     }
 
-    func watch(_ window: AXUIElement, id: WindowID) {
-        guard let observer, watched[ElementKey(element: window)] == nil else { return }
-        watched[ElementKey(element: window)] = id
-        Self.windowNotifications.forEach { AXObserverAddNotification(observer, window, $0 as CFString, refcon) }
+    /// A busy app can reject the subscription. Without "destroyed" the closed window would stay in
+    /// the layout, and without "moved/resized" it would never snap back, so retry a few times.
+    func watch(_ window: AXUIElement, id: WindowID, attempt: Int = 0) {
+        let key = ElementKey(element: window)
+        guard let observer, attempt > 0 || watched[key] == nil else { return }
+        if attempt == 0 { watched[key] = id }
+        guard watched[key] == id else { return }
+        let results = Self.windowNotifications.map { AXObserverAddNotification(observer, window, $0 as CFString, refcon) }
+        let ok = results.allSatisfy { $0 == .success || $0 == .notificationAlreadyRegistered }
+        guard !ok, attempt < 3 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3 * Double(attempt + 1)) { [weak self] in
+            self?.watch(window, id: id, attempt: attempt + 1)
+        }
     }
 
     func unwatch(_ id: WindowID) {

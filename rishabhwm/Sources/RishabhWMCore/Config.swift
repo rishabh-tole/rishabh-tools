@@ -3,19 +3,23 @@ public struct Config: Equatable {
     public let appWorkspaces: [String: String]
     public let floatingApps: Set<String>
     public let layout: LayoutSettings
-    /// workspace name -> display it is pinned to
+    /// workspace name (or `*` for every other workspace) -> display it is pinned to
     public let monitorAssignments: [String: MonitorRole]
+    /// Stop managing windows while more than one display is connected.
+    public let pauseOnMultipleDisplays: Bool
 
     public init(
         appWorkspaces: [String: String],
         floatingApps: Set<String>,
         layout: LayoutSettings,
-        monitorAssignments: [String: MonitorRole] = [:]
+        monitorAssignments: [String: MonitorRole] = [:],
+        pauseOnMultipleDisplays: Bool = false
     ) {
         self.appWorkspaces = appWorkspaces
         self.floatingApps = floatingApps
         self.layout = layout
         self.monitorAssignments = monitorAssignments
+        self.pauseOnMultipleDisplays = pauseOnMultipleDisplays
     }
 
     public static let empty = Config(appWorkspaces: [:], floatingApps: [], layout: .default)
@@ -45,8 +49,10 @@ public struct ConfigError: Error, Equatable, CustomStringConvertible {
 ///     accordion-padding = 30
 ///     [behavior]
 ///     focus-wrap = true
+///     pause-on-multiple-displays = false
 ///     [monitors]
-///     "C" = "main"
+///     "*" = "builtin"
+///     "1" = "main"
 public enum ConfigParser {
     static let sections = ["apps", "floating", "layout", "behavior", "monitors"]
 
@@ -60,6 +66,7 @@ public enum ConfigParser {
         var floating: Set<String> = []
         var gaps: [String: Double] = [:]
         var wrapFocus = true
+        var pause = false
         var assignments: [String: MonitorRole] = [:]
 
         for entry in entries {
@@ -95,16 +102,16 @@ public enum ConfigParser {
                 }
                 gaps[key] = number
             case "behavior":
-                guard key == "focus-wrap" else {
+                guard ["focus-wrap", "pause-on-multiple-displays"].contains(key) else {
                     return .failure(ConfigError(line: entry.number, message: "unknown behavior key \(key)"))
                 }
                 guard value == "true" || value == "false" else {
-                    return .failure(ConfigError(line: entry.number, message: "focus-wrap must be true or false"))
+                    return .failure(ConfigError(line: entry.number, message: "\(key) must be true or false"))
                 }
-                wrapFocus = value == "true"
+                if key == "focus-wrap" { wrapFocus = value == "true" } else { pause = value == "true" }
             case "monitors":
                 let name = unquote(key).uppercased()
-                guard workspaceNames.contains(name) else {
+                guard name == World.otherWorkspaces || workspaceNames.contains(name) else {
                     return .failure(ConfigError(line: entry.number, message: "unknown workspace \"\(name)\""))
                 }
                 guard let role = MonitorRole(rawValue: unquote(value).lowercased()) else {
@@ -123,7 +130,13 @@ public enum ConfigParser {
             accordionPadding: gaps["accordion-padding"] ?? 30,
             wrapFocus: wrapFocus
         )
-        return .success(Config(appWorkspaces: apps, floatingApps: floating, layout: layout, monitorAssignments: assignments))
+        return .success(Config(
+            appWorkspaces: apps,
+            floatingApps: floating,
+            layout: layout,
+            monitorAssignments: assignments,
+            pauseOnMultipleDisplays: pause
+        ))
     }
 
     private static func stripComment(_ line: String) -> String {

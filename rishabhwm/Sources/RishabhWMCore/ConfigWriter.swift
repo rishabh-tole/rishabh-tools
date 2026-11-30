@@ -14,8 +14,11 @@ public enum ConfigWriter {
              "inner-gap = \(number(layout.innerGap))",
              "outer-gap = \(number(layout.outerGap))",
              "accordion-padding = \(number(layout.accordionPadding))"],
-            ["[behavior]", "focus-wrap = \(layout.wrapFocus)"],
-            ["# Workspaces pinned to a display: main, secondary, builtin or external.", "[monitors]"] + monitors,
+            ["[behavior]",
+             "focus-wrap = \(layout.wrapFocus)",
+             "pause-on-multiple-displays = \(config.pauseOnMultipleDisplays)"],
+            ["# Workspaces pinned to a display: main, secondary, builtin or external. \"*\" = every other workspace.",
+             "[monitors]"] + monitors,
         ]
         return sections.map { $0.joined(separator: "\n") }.joined(separator: "\n\n") + "\n"
     }

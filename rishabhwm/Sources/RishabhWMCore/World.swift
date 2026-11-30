@@ -117,12 +117,26 @@ public struct World: Equatable {
 
     public var allWindows: [WindowID] { workspaces.values.flatMap { $0.windows } }
 
+    /// `[monitors]` key pinning every workspace that has no pin of its own.
+    public static let otherWorkspaces = "*"
+
+    /// Display role `name` is pinned to: its own pin, else the `*` pin.
+    public func role(for name: String) -> MonitorRole? {
+        assignments[name] ?? assignments[World.otherWorkspaces]
+    }
+
     /// Monitor a hidden workspace should appear on: its pinned display if connected, else the focused one.
     public func homeMonitor(for name: String) -> Int {
-        guard let role = assignments[name], let index = monitors.firstIndex(where: { $0.matches(role) }) else {
+        guard let role = role(for: name), let index = monitors.firstIndex(where: { $0.matches(role) }) else {
             return focusedMonitor
         }
         return index
+    }
+
+    /// False when `name` is pinned to another kind of display and one such display is connected.
+    func belongs(_ name: String, on index: Int) -> Bool {
+        guard let role = role(for: name), monitors.indices.contains(index) else { return true }
+        return monitors[index].matches(role) || !monitors.contains { $0.matches(role) }
     }
 
     public func with(assignments: [String: MonitorRole]) -> World {

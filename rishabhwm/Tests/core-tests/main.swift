@@ -1,6 +1,8 @@
 treeTests()
 layoutTests()
 worldTests()
+displayTests()
 focusTests()
 configTests()
+windowRulesTests()
 Harness.shared.finish()

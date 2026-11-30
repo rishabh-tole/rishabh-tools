@@ -21,6 +21,7 @@ final class SettingsModel: ObservableObject {
     @Published var outerGap: Double
     @Published var accordionPadding: Double
     @Published var wrapFocus: Bool
+    @Published var pauseOnMultipleDisplays: Bool
     @Published var apps: [AppRule]
     @Published var pins: [Pin]
     @Published var message: String?
@@ -30,6 +31,7 @@ final class SettingsModel: ObservableObject {
         outerGap = config.layout.outerGap
         accordionPadding = config.layout.accordionPadding
         wrapFocus = config.layout.wrapFocus
+        pauseOnMultipleDisplays = config.pauseOnMultipleDisplays
         let bundles = Set(config.appWorkspaces.keys).union(config.floatingApps).sorted()
         apps = bundles.map {
             AppRule(bundleID: $0, workspace: config.appWorkspaces[$0] ?? "", floating: config.floatingApps.contains($0))
@@ -48,7 +50,8 @@ final class SettingsModel: ObservableObject {
         }
         let workspaces = pins.map(\.workspace)
         if let duplicate = workspaces.first(where: { name in workspaces.filter { $0 == name }.count > 1 }) {
-            return .failure(ConfigError(line: 0, message: "workspace \(duplicate) is pinned twice"))
+            let label = duplicate == World.otherWorkspaces ? "\"All others\"" : "workspace \(duplicate)"
+            return .failure(ConfigError(line: 0, message: "\(label) is pinned twice"))
         }
         let appWorkspaces = Dictionary(
             rules.filter { !$0.workspace.isEmpty }.map { ($0.bundleID, $0.workspace) },
@@ -64,7 +67,8 @@ final class SettingsModel: ObservableObject {
             appWorkspaces: appWorkspaces,
             floatingApps: Set(rules.filter(\.floating).map(\.bundleID)),
             layout: layout,
-            monitorAssignments: Dictionary(pins.map { ($0.workspace, $0.role) }, uniquingKeysWith: { first, _ in first })
+            monitorAssignments: Dictionary(pins.map { ($0.workspace, $0.role) }, uniquingKeysWith: { first, _ in first }),
+            pauseOnMultipleDisplays: pauseOnMultipleDisplays
         ))
     }
 
@@ -74,7 +78,7 @@ final class SettingsModel: ObservableObject {
     }
 
     func addPin() {
-        let free = Keymap.workspaceNames.first { name in !pins.contains { $0.workspace == name } } ?? "1"
+        let free = ([World.otherWorkspaces] + Keymap.workspaceNames).first { name in !pins.contains { $0.workspace == name } } ?? "1"
         pins.append(Pin(workspace: free, role: .main))
     }
 

@@ -42,12 +42,22 @@ func configTests() {
         if case .success = ConfigParser.parse("[monitors]\n\"C\" = \"left\"") { expect(false, "bad role") }
     }
 
+    test("parses the * pin and pausing on multiple displays") {
+        let text = "[behavior]\npause-on-multiple-displays = true\n[monitors]\n\"*\" = \"builtin\"\n\"1\" = \"main\""
+        guard case .success(let config) = ConfigParser.parse(text) else { return expect(false, "should parse") }
+        expectEqual(config.monitorAssignments, ["*": .builtin, "1": .main])
+        expectEqual(config.pauseOnMultipleDisplays, true)
+        expectEqual(Config.empty.pauseOnMultipleDisplays, false)
+        if case .success = ConfigParser.parse("[behavior]\npause-on-multiple-displays = yes") { expect(false, "bad bool") }
+    }
+
     test("writer round-trips through the parser") {
         let config = Config(
             appWorkspaces: ["com.google.Chrome": "B", "net.kovidgoyal.kitty": "T"],
             floatingApps: ["com.docker.docker"],
             layout: LayoutSettings(innerGap: 8, outerGap: 4.5, accordionPadding: 30, wrapFocus: false),
-            monitorAssignments: ["C": .main]
+            monitorAssignments: ["C": .main, "*": .builtin],
+            pauseOnMultipleDisplays: true
         )
         expectEqual(ConfigParser.parse(ConfigWriter.render(config)), .success(config))
     }
