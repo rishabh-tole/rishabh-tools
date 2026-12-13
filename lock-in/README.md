@@ -18,7 +18,7 @@ To add the tile to Vorssaint's island:
 ./lock-in/scripts/install-vorssaint.sh
 ```
 
-This builds Vorssaint v3.4.6 with [the patch](vorssaint/lock-in-tile.patch) and installs it as "Vorssaint (Developer)" next to your regular Vorssaint, so quit the regular one. With `--main` it replaces `/Applications/Vorssaint.app` instead. Then Vorssaint's own updater would remove the tile, and macOS asks again for that app's permissions, so rerun the script after each Vorssaint update. If the tile doesn't show, check that it isn't hidden under Vorssaint's Settings → Dynamic Island controls.
+This builds Vorssaint v3.4.6 with [the patch](vorssaint/lock-in-tile.patch) and installs it as "Vorssaint (Developer)" next to your regular Vorssaint, so quit the regular one. With `--main` it replaces `/Applications/Vorssaint.app` instead. Then Vorssaint's own updater would remove the tile, and macOS asks again for that app's permissions, so rerun the script after each Vorssaint update. The patch adds Lock In as an island tile and as a button for the island's side and bottom rows. Show it where you want it in Vorssaint's Settings → Dynamic Island. The button shows a filled lock while the mode is on.
 
 ## Use
 

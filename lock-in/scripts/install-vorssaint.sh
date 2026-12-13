@@ -21,5 +21,5 @@ if [ "${1:-}" = "--main" ]; then
     "$SRC/build.sh" --install
 else
     "$SRC/build.sh" --dev --install
-    echo "quit your regular Vorssaint so the two islands don't overlap"
+    echo "if the regular Vorssaint is also installed, quit it so the two islands don't overlap"
 fi

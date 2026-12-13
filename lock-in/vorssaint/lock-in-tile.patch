@@ -104,6 +104,34 @@ index 383531a..081a16f 100644
  private struct NotchMicButton: View {
      @ObservedObject private var service = MicMuteService.shared
      @ObservedObject private var l10n = L10n.shared
+diff --git a/Sources/Vorssaint/UI/Notch/NotchQuickAccessView.swift b/Sources/Vorssaint/UI/Notch/NotchQuickAccessView.swift
+index c5caecb..6ae6717 100644
+--- a/Sources/Vorssaint/UI/Notch/NotchQuickAccessView.swift
++++ b/Sources/Vorssaint/UI/Notch/NotchQuickAccessView.swift
+@@ -67,6 +67,7 @@ struct NotchQuickAccessView: View {
+     let backdrop: NotchBackdropPresentation
+     @ObservedObject private var l10n = L10n.shared
+     @ObservedObject private var awake = KeepAwakeManager.shared
++    @ObservedObject private var lockIn = LockInClient.shared
+     @ObservedObject private var microphone = MicMuteService.shared
+     @ObservedObject private var recorder = ScreenRecorderService.shared
+     @AppStorage(DefaultsKey.notchLiquidGlassEnabled) private var glass = false
+@@ -114,6 +115,7 @@ struct NotchQuickAccessView: View {
+             if action == .explore { return service.showingSections }
+             if action == .pin { return service.pinned }
+             if action == .control(.keepAwake) { return awake.isActive }
++            if action == .control(.lockIn) { return lockIn.isOn }
+             if action == .control(.microphone) { return microphone.isMuted }
+             if action == .control(.recording) { return recorder.isRecording }
+             if case .module(let module) = action {
+@@ -132,6 +134,7 @@ struct NotchQuickAccessView: View {
+             actionTitle = microphone.isMuted ? l10n.s.micUnmuteName : l10n.s.micMuteName
+             symbol = microphone.controlSymbol
+         case .control(.keepAwake) where awake.isActive: symbol = "cup.and.saucer.fill"
++        case .control(.lockIn) where lockIn.isOn: symbol = "lock.fill"
+         case .control(.recording) where recorder.isRecording: symbol = "stop.circle.fill"
+         default: break
+         }
 diff --git a/Tests/NotchTests.swift b/Tests/NotchTests.swift
 index 87f1572..4c748c6 100644
 --- a/Tests/NotchTests.swift
