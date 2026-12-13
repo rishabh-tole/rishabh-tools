@@ -1,6 +1,6 @@
 # lock-in
 
-Turn it on and anything distracting gets blurred over with "Go back to locking in." It blocks the Messages app and any browser tab titled with YouTube or LinkedIn. Clicks are blocked, but the keyboard still reaches the app, so ⌘W closes the tab and ⌘Tab switches away.
+Turn it on and anything distracting gets blurred over with "Go back to locking in." It blocks Messages, WhatsApp and Discord, and any browser tab titled with YouTube, LinkedIn, WhatsApp or Discord. Clicks are blocked, but the keyboard still reaches the app, so ⌘W closes the tab and ⌘Tab switches away.
 
 It has no window or menu bar icon. You toggle it from a **Lock In** tile in [Vorssaint](https://github.com/vorssaint/vorssaint-utils)'s Dynamic Island, or from a shell.
 
