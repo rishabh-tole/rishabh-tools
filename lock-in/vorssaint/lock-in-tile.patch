@@ -1,0 +1,128 @@
+diff --git a/Sources/Vorssaint/Services/Notch/NotchService.swift b/Sources/Vorssaint/Services/Notch/NotchService.swift
+index a9853c4..b42583c 100644
+--- a/Sources/Vorssaint/Services/Notch/NotchService.swift
++++ b/Sources/Vorssaint/Services/Notch/NotchService.swift
+@@ -2081,6 +2081,7 @@ final class NotchService: ObservableObject {
+         case .control(let item):
+             switch item {
+             case .keepAwake: KeepAwakeManager.shared.toggle()
++            case .lockIn: LockInClient.shared.toggle()
+             case .microphone: MicMuteService.shared.toggle()
+             case .screenshot: perform { ScreenshotService.shared.capture() }
+             case .recording: perform { ScreenRecorderService.shared.toggle() }
+diff --git a/Sources/Vorssaint/Services/Notch/NotchSupport.swift b/Sources/Vorssaint/Services/Notch/NotchSupport.swift
+index bb2ee2d..9fc6abe 100644
+--- a/Sources/Vorssaint/Services/Notch/NotchSupport.swift
++++ b/Sources/Vorssaint/Services/Notch/NotchSupport.swift
+@@ -1304,7 +1304,7 @@ enum NotchControlSetupRequirement: Equatable {
+ }
+ 
+ enum NotchControlItem: String, CaseIterable, Identifiable {
+-    case volume, brightness, keyboardLight, music, mixer, keepAwake, timer, calendar, microphone, screenshot, recording, speedTest, panel, commandBar, scratchpad
++    case volume, brightness, keyboardLight, music, mixer, keepAwake, lockIn, timer, calendar, microphone, screenshot, recording, speedTest, panel, commandBar, scratchpad
+     static let defaultHidden = "keyboardLight,microphone,screenshot,recording,speedTest,panel,commandBar,scratchpad"
+     var id: String { rawValue }
+ 
+@@ -1323,6 +1323,7 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
+         case .brightness: return "sun.max.fill"
+         case .keyboardLight: return "light.max"
+         case .keepAwake: return "cup.and.saucer"
++        case .lockIn: return "lock"
+         case .microphone: return "mic.fill"
+         case .screenshot: return "camera.viewfinder"
+         case .recording: return "record.circle"
+@@ -1343,6 +1344,7 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
+         case .volume: return .feature(.mixer)
+         case .brightness, .keyboardLight: return .feature(.brightness)
+         case .keepAwake: return .feature(.keepAwake)
++        case .lockIn: return .none
+         case .microphone: return .feature(.micMute)
+         case .screenshot: return .feature(.screenshot)
+         case .recording: return .feature(.screenRecorder)
+@@ -1364,6 +1366,7 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
+         case .brightness: return AppFeature.brightness.isAvailable(in: defaults)
+         case .keyboardLight: return AppFeature.brightness.isAvailable(in: defaults) && Self.keyboardLightIsSupported()
+         case .keepAwake: return AppFeature.keepAwake.isAvailable(in: defaults)
++        case .lockIn: return true
+         case .microphone: return AppFeature.micMute.isAvailable(in: defaults)
+         case .screenshot: return AppFeature.screenshot.isAvailable(in: defaults)
+         case .recording: return AppFeature.screenRecorder.isAvailable(in: defaults)
+diff --git a/Sources/Vorssaint/UI/Notch/NotchControlsView.swift b/Sources/Vorssaint/UI/Notch/NotchControlsView.swift
+index 383531a..081a16f 100644
+--- a/Sources/Vorssaint/UI/Notch/NotchControlsView.swift
++++ b/Sources/Vorssaint/UI/Notch/NotchControlsView.swift
+@@ -94,6 +94,7 @@ struct NotchControlsView: View {
+     @ViewBuilder private func shortcut(_ item: NotchControlItem) -> some View {
+         switch item {
+         case .keepAwake: NotchAwakeButton()
++        case .lockIn: NotchLockInButton()
+         case .microphone: NotchMicButton()
+         case .screenshot:
+             NotchActionTile(symbol: item.symbol, title: item.title(l10n)) {
+@@ -124,6 +125,7 @@ extension NotchControlItem {
+         case .brightness: return FeatureStrings.notch(l10n.language).brightness
+         case .keyboardLight: return FeatureStrings.brightness(l10n.language).keyboardLight
+         case .keepAwake: return l10n.s.keepAwakeTitle
++        case .lockIn: return "Lock In"
+         case .microphone: return l10n.s.micMuteName
+         case .screenshot: return FeatureStrings.recentCaptures(l10n.language).screenshot
+         case .recording: return FeatureStrings.recorder(l10n.language).pageTitle
+@@ -556,6 +558,36 @@ private struct NotchAwakeButton: View {
+     }
+ }
+ 
++/// Drives rishabh-tools/lock-in, which runs as its own app and does the blocking.
++/// They talk over distributed notifications: commands out, state back.
++final class LockInClient: ObservableObject {
++    static let shared = LockInClient()
++    @Published private(set) var isOn = false
++    private let center = DistributedNotificationCenter.default()
++
++    private init() {
++        center.addObserver(forName: .init("com.rishabh.lockin.state"), object: nil, queue: .main) { [weak self] note in
++            self?.isOn = (note.object as? String) == "on"
++        }
++        send("query")
++    }
++
++    func toggle() { send("toggle") }
++
++    private func send(_ command: String) {
++        center.postNotificationName(.init("com.rishabh.lockin.command"), object: command,
++                                    userInfo: nil, deliverImmediately: true)
++    }
++}
++
++private struct NotchLockInButton: View {
++    @ObservedObject private var lockIn = LockInClient.shared
++    var body: some View {
++        NotchActionTile(symbol: lockIn.isOn ? "lock.fill" : "lock.open", title: "Lock In",
++                        active: lockIn.isOn, accent: .alert, action: lockIn.toggle)
++    }
++}
++
+ private struct NotchMicButton: View {
+     @ObservedObject private var service = MicMuteService.shared
+     @ObservedObject private var l10n = L10n.shared
+diff --git a/Tests/NotchTests.swift b/Tests/NotchTests.swift
+index 87f1572..4c748c6 100644
+--- a/Tests/NotchTests.swift
++++ b/Tests/NotchTests.swift
+@@ -2198,7 +2198,7 @@ enum NotchTests {
+                      "a saved island choice stays configured even if the master switch was never used")
+ 
+         suite.expect(!NotchSupport.isEnabled(in: defaults), "notch is opt-in")
+-        suite.expect(NotchSupport.controls(in: defaults) == [.volume, .brightness, .music, .mixer, .keepAwake, .timer, .calendar],
++        suite.expect(NotchSupport.controls(in: defaults) == [.volume, .brightness, .music, .mixer, .keepAwake, .lockIn, .timer, .calendar],
+                "home defaults prioritize playback and everyday system controls")
+         defaults.set(false, forKey: DefaultsKey.notchTimerEnabled)
+         defaults.set(false, forKey: DefaultsKey.notchCalendarEnabled)
+@@ -2508,7 +2508,7 @@ enum NotchTests {
+         suite.expect(!NotchSupport.modules(in: defaults).contains(.mixer)
+                && !NotchSupport.controls(in: defaults).contains(.volume), "mixer availability gates its module and volume control")
+         defaults.set(true, forKey: AppFeature.mixer.availabilityKey)
+-        suite.expect(NotchControlItem.allCases.filter { $0.setupRequirement == .none } == [.panel],
++        suite.expect(NotchControlItem.allCases.filter { $0.setupRequirement == .none } == [.lockIn, .panel],
+                      "every unavailable island control with a setup path has a navigation target")
+         suite.expect(NotchControlItem.allCases.filter(\.isLevel) == [.volume, .brightness, .keyboardLight]
+                      && !NotchQuickAction.optionalActions.contains(.control(.keyboardLight)),
